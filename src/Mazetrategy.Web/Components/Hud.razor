@@ -1,0 +1,43 @@
+<div class="hud">
+    <div class="hud-item">
+        <span class="hud-label">Vida</span>
+        <span class="hud-value @_healthFlashClass" @key="_healthFlashVersion">@Session.Health / @Session.Hazard.MaxHealth</span>
+    </div>
+    <div class="hud-item">
+        <span class="hud-label">Tiempo</span>
+        <span class="hud-value">@FormatTime(Session.Hazard.LevelDuration - Session.Elapsed)</span>
+    </div>
+    <div class="hud-item hud-breathing @(Session.IsBreathing ? "hud-breathing-active" : "")">
+        <span class="hud-label">@(Session.IsBreathing ? "Respirando…" : "")</span>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public GameSession Session { get; set; } = null!;
+
+    private int _previousHealth = -1;
+    private int _healthFlashVersion;
+    private string _healthFlashClass = "";
+
+    protected override void OnParametersSet()
+    {
+        if (_previousHealth == -1)
+        {
+            _previousHealth = Session.Health;
+            return;
+        }
+
+        if (Session.Health != _previousHealth)
+        {
+            _healthFlashClass = Session.Health < _previousHealth ? "hud-flash-hurt" : "hud-flash-heal";
+            _healthFlashVersion++;
+            _previousHealth = Session.Health;
+        }
+    }
+
+    private static string FormatTime(TimeSpan time)
+    {
+        if (time < TimeSpan.Zero) time = TimeSpan.Zero;
+        return $"{(int)time.TotalSeconds}s";
+    }
+}

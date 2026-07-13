@@ -1,0 +1,29 @@
+<div class="panel">
+    <h2>Controles</h2>
+
+    <p>Dentro del laberinto tienes tres opciones en cada turno:</p>
+
+    <ul>
+        <li><strong>Moverse</strong> (flechas, WASD o los botones en pantalla): avanzas una celda en esa dirección, si no hay una pared. Te cuesta vida.</li>
+        <li><strong>Respirar</strong> (barra espaciadora o el botón en pantalla): recuperas algo de vida y alivias un poco la ceguera, pero te quedas quieto varios segundos mientras el reloj y la contaminación siguen avanzando.</li>
+        <li><strong>Huir</strong>: sales del laberinto y vuelves al menú principal. Pierdes el progreso de todos los niveles.</li>
+    </ul>
+
+    <p>
+        La dinámica central es un balance entre tres recursos: <strong>vida</strong>,
+        <strong>tiempo</strong> y <strong>visión</strong>. Moverse gasta vida.
+        Respirar recupera vida pero gasta tiempo y no evita que la vista se
+        siga nublando. Quedarte parado sin hacer nada solo deja correr el reloj.
+    </p>
+
+    <p>
+        Hay un botón de pausa en la esquina superior derecha: congela el
+        reloj, la ceguera y el movimiento hasta que lo vuelvas a presionar.
+    </p>
+
+    <button class="terminal-button" @onclick="OnBackClicked">Volver</button>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnBackClicked { get; set; }
+}

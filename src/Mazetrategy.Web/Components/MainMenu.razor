@@ -1,0 +1,16 @@
+<div class="menu">
+    <h1 class="title">MAZETRATEGY</h1>
+    <p class="subtitle">El aire está contaminado. Encuentra la salida antes de que te alcance.</p>
+
+    <div class="menu-options">
+        <button class="terminal-button" @onclick="OnStartClicked">Comenzar</button>
+        <button class="terminal-button" @onclick="OnRulesClicked">Reglas</button>
+        <button class="terminal-button" @onclick="OnControlsClicked">Controles</button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnStartClicked { get; set; }
+    [Parameter] public EventCallback OnRulesClicked { get; set; }
+    [Parameter] public EventCallback OnControlsClicked { get; set; }
+}

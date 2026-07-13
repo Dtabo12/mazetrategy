@@ -1,0 +1,43 @@
+<div class="strategy-panel">
+    <h3>Patrón Strategy — en vivo</h3>
+    <p class="strategy-hint">
+        <code>GameSession</code> no sabe cuál de estas clases está usando, solo conoce
+        <code>IHazardStrategy</code>. Cámbiala aquí y el comportamiento cambia al instante,
+        sin tocar el motor del juego.
+    </p>
+
+    <div class="strategy-options">
+        @foreach (var option in Options)
+        {
+            var isActive = option.Strategy.GetType() == Session.Hazard.GetType();
+            <button class="terminal-button strategy-option @(isActive ? "strategy-option-active" : "")"
+                    @onclick="@(() => OnHazardSelected.InvokeAsync(option.Strategy))">
+                @option.Strategy.Name
+            </button>
+        }
+    </div>
+
+    <table class="strategy-table">
+        <tbody>
+            <tr><td>Vida máxima</td><td>@Session.Hazard.MaxHealth</td></tr>
+            <tr><td>Costo por movimiento</td><td>@Session.Hazard.HealthCostPerMove</td></tr>
+            <tr><td>Respirar: vida</td><td>+@Session.Hazard.HealthGainOnBreathe</td></tr>
+            <tr><td>Respirar: duración</td><td>@Session.Hazard.BreatheDuration.TotalSeconds s</td></tr>
+            <tr><td>Respirar: alivio ceguera</td><td>@Session.Hazard.OpacityReliefOnBreathe.ToString("P0")</td></tr>
+            <tr><td>Opacidad cada 5s</td><td>@Session.Hazard.OpacityPerTick.ToString("P0")</td></tr>
+            <tr><td>Duración del nivel</td><td>@Session.Hazard.LevelDuration.TotalSeconds s</td></tr>
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public GameSession Session { get; set; } = null!;
+    [Parameter] public EventCallback<IHazardStrategy> OnHazardSelected { get; set; }
+
+    private static readonly (IHazardStrategy Strategy, string Label)[] Options =
+    {
+        (new MildAirStrategy(), "Leve"),
+        (new ToxicAirStrategy(), "Tóxico"),
+        (new LethalAirStrategy(), "Letal"),
+    };
+}
