@@ -1,4 +1,5 @@
 @page "/"
+@implements IAsyncDisposable
 
 <PageTitle>Mazetrategy</PageTitle>
 
@@ -19,11 +20,14 @@
         break;
 
     case AppState.Playing:
+        <FogOverlay Session="_campaign!.Session" />
+        <PauseButton Session="_campaign.Session" />
         <div class="play-area" tabindex="0" @ref="_playAreaRef" @onkeydown="HandleKeyDown">
-            <h2 class="level-heading">Nivel @_campaign!.CurrentLevel de 3 — @_campaign.Session.Hazard.Name</h2>
+            <h2 class="level-heading">Nivel @_campaign.CurrentLevel de 3 — @_campaign.Session.Hazard.Name</h2>
             <Hud Session="_campaign.Session" />
             <MazeBoard Maze="_campaign.Session.Maze" Player="_campaign.Session.Position" />
-            <MovementControls OnMove="HandleMove" OnBreathe="HandleBreathe" OnFlee="Flee" />
+            <MovementControls OnMove="HandleMove" OnBreathe="HandleBreathe" OnFlee="Flee"
+                              Disabled="@(_campaign.Session.Status != GameStatus.Playing)" />
         </div>
         break;
 
@@ -50,6 +54,7 @@
     private AppState _previousState = AppState.MainMenu;
     private Campaign? _campaign;
     private ElementReference _playAreaRef;
+    private GameLoop? _gameLoop;
 
     protected override void OnInitialized()
     {
@@ -60,12 +65,29 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_state == AppState.Playing && _previousState != AppState.Playing)
+        var enteringPlaying = _state == AppState.Playing && _previousState != AppState.Playing;
+        var leavingPlaying = _state != AppState.Playing && _previousState == AppState.Playing;
+
+        if (enteringPlaying)
         {
             await _playAreaRef.FocusAsync();
+            _gameLoop ??= new GameLoop(() => _campaign, HandleTick);
+        }
+        else if (leavingPlaying && _gameLoop is not null)
+        {
+            await _gameLoop.DisposeAsync();
+            _gameLoop = null;
         }
 
         _previousState = _state;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_gameLoop is not null)
+        {
+            await _gameLoop.DisposeAsync();
+        }
     }
 
     private void StartGame()
@@ -87,18 +109,24 @@
 
     private void HandleMove(Direction direction)
     {
-        _campaign!.Session.Move(direction);
+        if (_campaign!.Session.Status != GameStatus.Playing) return;
+
+        _campaign.Session.Move(direction);
         ReactToStatus();
     }
 
     private void HandleBreathe()
     {
-        _campaign!.Session.Breathe();
+        if (_campaign!.Session.Status != GameStatus.Playing) return;
+
+        _campaign.Session.Breathe();
         ReactToStatus();
     }
 
     private void HandleKeyDown(KeyboardEventArgs e)
     {
+        if (_campaign!.Session.Status != GameStatus.Playing) return;
+
         var direction = e.Key.ToLowerInvariant() switch
         {
             "arrowup" or "w" => Direction.Up,
@@ -112,6 +140,12 @@
         {
             HandleMove(direction.Value);
         }
+    }
+
+    private async Task HandleTick()
+    {
+        ReactToStatus(); // el tiempo agotado tambien puede terminar el nivel
+        await InvokeAsync(StateHasChanged);
     }
 
     private void ReactToStatus()

@@ -288,3 +288,41 @@ code {
     display: flex;
     gap: 0.5rem;
 }
+
+.terminal-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.terminal-button:disabled:hover {
+    background: transparent;
+    color: var(--terminal-fg);
+}
+
+.fog-overlay {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    pointer-events: none;
+    transition: opacity 0.3s linear;
+    z-index: 5;
+}
+
+.pause-button {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 10;
+    background: transparent;
+    border: 1px solid var(--terminal-fg);
+    color: var(--terminal-fg-bright);
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.pause-button:hover {
+    background: var(--terminal-fg);
+    color: var(--terminal-bg);
+}

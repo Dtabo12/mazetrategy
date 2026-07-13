@@ -1,0 +1,5 @@
+<div class="fog-overlay" style="opacity: @Session.Opacity.ToString(System.Globalization.CultureInfo.InvariantCulture);"></div>
+
+@code {
+    [Parameter, EditorRequired] public GameSession Session { get; set; } = null!;
+}
