@@ -122,6 +122,12 @@ code {
     border: 1px solid var(--terminal-fg-dim);
     padding: 2rem;
     text-align: center;
+    animation: fade-in 0.25s ease;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .panel {
@@ -233,7 +239,26 @@ code {
 
 .hud-breathing-active .hud-label {
     color: var(--terminal-warning);
+    animation: breathing-pulse 1s ease-in-out infinite;
 }
+
+@keyframes breathing-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+@keyframes hud-flash-hurt {
+    0% { color: var(--terminal-danger); text-shadow: 0 0 8px var(--terminal-danger); }
+    100% { color: var(--terminal-fg-bright); text-shadow: none; }
+}
+
+@keyframes hud-flash-heal {
+    0% { color: #66ff99; text-shadow: 0 0 8px #66ff99; }
+    100% { color: var(--terminal-fg-bright); text-shadow: none; }
+}
+
+.hud-flash-hurt { animation: hud-flash-hurt 0.5s ease-out; }
+.hud-flash-heal { animation: hud-flash-heal 0.5s ease-out; }
 
 .maze-board {
     display: grid;

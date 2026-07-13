@@ -1,9 +1,9 @@
 <div class="controls-pad">
     <div class="dpad">
-        <button class="terminal-button dpad-up" disabled="@Disabled" @onclick="@(() => OnMove.InvokeAsync(Direction.Up))">▲</button>
-        <button class="terminal-button dpad-left" disabled="@Disabled" @onclick="@(() => OnMove.InvokeAsync(Direction.Left))">◀</button>
-        <button class="terminal-button dpad-right" disabled="@Disabled" @onclick="@(() => OnMove.InvokeAsync(Direction.Right))">▶</button>
-        <button class="terminal-button dpad-down" disabled="@Disabled" @onclick="@(() => OnMove.InvokeAsync(Direction.Down))">▼</button>
+        <button class="terminal-button dpad-up" aria-label="Moverse arriba" disabled="@Disabled" @onclick="@(() => OnMove.InvokeAsync(Direction.Up))">▲</button>
+        <button class="terminal-button dpad-left" aria-label="Moverse a la izquierda" disabled="@Disabled" @onclick="@(() => OnMove.InvokeAsync(Direction.Left))">◀</button>
+        <button class="terminal-button dpad-right" aria-label="Moverse a la derecha" disabled="@Disabled" @onclick="@(() => OnMove.InvokeAsync(Direction.Right))">▶</button>
+        <button class="terminal-button dpad-down" aria-label="Moverse abajo" disabled="@Disabled" @onclick="@(() => OnMove.InvokeAsync(Direction.Down))">▼</button>
     </div>
     <div class="action-buttons">
         <button class="terminal-button" disabled="@Disabled" @onclick="@(() => OnBreathe.InvokeAsync())">Respirar</button>
