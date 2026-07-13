@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Mazetrategy.Domain/Mazetrategy.Domain.csproj" />
+    <Project Path="src/Mazetrategy.Web/Mazetrategy.Web.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,17 @@
+<button class="pause-button"
+        @onclick="TogglePause"
+        aria-label="@(Session.Status == GameStatus.Paused ? "Reanudar" : "Pausar")">
+    @(Session.Status == GameStatus.Paused ? "▶" : "❚❚")
+</button>
+
+@code {
+    [Parameter, EditorRequired] public GameSession Session { get; set; } = null!;
+
+    private void TogglePause()
+    {
+        if (Session.Status == GameStatus.Paused)
+            Session.Resume();
+        else if (Session.Status == GameStatus.Playing)
+            Session.Pause();
+    }
+}

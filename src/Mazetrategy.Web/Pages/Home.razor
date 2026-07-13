@@ -1,0 +1,237 @@
+@page "/"
+@implements IAsyncDisposable
+
+<PageTitle>Mazetrategy</PageTitle>
+
+@switch (_state)
+{
+    case AppState.MainMenu:
+        <MainMenu OnStartClicked="StartGame"
+                  OnRulesClicked="@(() => _state = AppState.Rules)"
+                  OnControlsClicked="@(() => _state = AppState.Controls)" />
+        break;
+
+    case AppState.Rules:
+        <RulesPanel OnBackClicked="@(() => _state = AppState.MainMenu)" />
+        break;
+
+    case AppState.Controls:
+        <ControlsPanel OnBackClicked="@(() => _state = AppState.MainMenu)" />
+        break;
+
+    case AppState.Playing:
+        <PauseButton Session="_campaign!.Session" />
+        @if (ShowStrategyToggleButton)
+        {
+            <button class="terminal-button strategy-toggle-button" @onclick="@(() => _showStrategyPanel = !_showStrategyPanel)">
+                @(_showStrategyPanel ? "Ocultar patrón" : "Ver patrón")
+            </button>
+        }
+        <div class="play-area" tabindex="0" @ref="_playAreaRef" @onkeydown="HandleKeyDown" @onkeydown:preventDefault="true">
+            <h2 class="level-heading">Nivel @_campaign.CurrentLevel de @_campaign.LevelCount — @_campaign.Session.Hazard.Name</h2>
+            <Hud Session="_campaign.Session" />
+            <div class="play-row">
+                @if (_showStrategyPanel)
+                {
+                    <StrategyPanel Session="_campaign.Session" OnHazardSelected="HandleHazardSelected" />
+                }
+                <div class="board-wrapper">
+                    <MazeBoard Maze="_campaign.Session.Maze" Player="_campaign.Session.Position" />
+                    <FogOverlay Session="_campaign.Session" />
+                </div>
+                <div class="controls-column">
+                    <div class="hazard-info">
+                        <h3>@_campaign.Session.Hazard.Name</h3>
+                        <p>@_campaign.Session.Hazard.Description</p>
+                    </div>
+                    <MovementControls OnMove="HandleMove" OnBreathe="HandleBreathe" OnFlee="Flee"
+                                      Disabled="@(_campaign.Session.Status != GameStatus.Playing)" />
+                </div>
+            </div>
+        </div>
+        break;
+
+    case AppState.LevelTransition:
+        <div class="panel level-transition">
+            <h2>¡Nivel @_justCompletedLevel superado!</h2>
+            <p>Preparando el nivel @(_justCompletedLevel + 1)…</p>
+        </div>
+        break;
+
+    case AppState.GameOver:
+        <div class="panel">
+            <h2>Has caído</h2>
+            <p>El aire contaminado te venció en el nivel @_campaign!.CurrentLevel.</p>
+            <button class="terminal-button" @onclick="RetryLevel">Reintentar nivel</button>
+            <button class="terminal-button" @onclick="Flee">Huir al menú</button>
+        </div>
+        break;
+
+    case AppState.Victory:
+        <div class="panel">
+            <h2>Escapaste del laberinto</h2>
+            <p>Superaste los @_campaign!.LevelCount niveles de aire contaminado.</p>
+            <button class="terminal-button" @onclick="Flee">Volver al menú</button>
+        </div>
+        break;
+}
+
+@code {
+    // El panel del patrón es una herramienta de demo para la exposición: solo se
+    // compila en builds Debug (dotnet run local). "dotnet publish -c Release",
+    // que es lo que se despliega en GitHub Pages, la deja fuera por completo.
+#if DEBUG
+    private static readonly bool ShowStrategyToggleButton = true;
+#else
+    private static readonly bool ShowStrategyToggleButton = false;
+#endif
+
+    private static readonly TimeSpan LevelTransitionDuration = TimeSpan.FromSeconds(2);
+
+    private AppState _state = AppState.MainMenu;
+    private AppState _previousState = AppState.MainMenu;
+    private Campaign? _campaign;
+    private ElementReference _playAreaRef;
+    private GameLoop? _gameLoop;
+    private int _justCompletedLevel;
+    private bool _showStrategyPanel;
+
+    protected override void OnInitialized()
+    {
+        // Se crea una sola vez por sesión de navegador: aquí quedan fijos
+        // los laberintos que se jugarán en cada nivel durante toda la sesión.
+        _campaign = new Campaign();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var enteringPlaying = _state == AppState.Playing && _previousState != AppState.Playing;
+        var leavingPlaying = _state != AppState.Playing && _previousState == AppState.Playing;
+
+        if (enteringPlaying)
+        {
+            await _playAreaRef.FocusAsync();
+            _gameLoop ??= new GameLoop(() => _campaign, HandleTick);
+        }
+        else if (leavingPlaying && _gameLoop is not null)
+        {
+            await _gameLoop.DisposeAsync();
+            _gameLoop = null;
+        }
+
+        _previousState = _state;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_gameLoop is not null)
+        {
+            await _gameLoop.DisposeAsync();
+        }
+    }
+
+    private void StartGame()
+    {
+        _campaign!.StartRun();
+        _state = AppState.Playing;
+    }
+
+    private void RetryLevel()
+    {
+        _campaign!.RetryLevel();
+        _state = AppState.Playing;
+    }
+
+    private void Flee()
+    {
+        _state = AppState.MainMenu;
+    }
+
+    private async Task HandleMove(Direction direction)
+    {
+        if (_campaign!.Session.Status != GameStatus.Playing) return;
+
+        _campaign.Session.Move(direction);
+        await ReactToStatusAsync();
+    }
+
+    private async Task HandleBreathe()
+    {
+        if (_campaign!.Session.Status != GameStatus.Playing) return;
+
+        _campaign.Session.Breathe();
+        await ReactToStatusAsync();
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (_campaign!.Session.Status != GameStatus.Playing) return;
+
+        if (e.Key == " " || e.Key == "Spacebar")
+        {
+            await HandleBreathe();
+            return;
+        }
+
+        var direction = e.Key.ToLowerInvariant() switch
+        {
+            "arrowup" or "w" => Direction.Up,
+            "arrowdown" or "s" => Direction.Down,
+            "arrowleft" or "a" => Direction.Left,
+            "arrowright" or "d" => Direction.Right,
+            _ => (Direction?)null
+        };
+
+        if (direction is not null)
+        {
+            await HandleMove(direction.Value);
+        }
+    }
+
+    private void HandleHazardSelected(IHazardStrategy hazard)
+    {
+        _campaign!.Session.SetHazard(hazard);
+    }
+
+    private async Task HandleTick()
+    {
+        await ReactToStatusAsync(); // el tiempo agotado tambien puede terminar el nivel
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Reacciona al resultado de la última acción: derrota inmediata, o victoria de
+    /// nivel con una pausa breve (reutilizando Session.Pause/Resume, no un concepto
+    /// nuevo) antes de continuar al siguiente nivel ya cargado por Campaign.
+    /// </summary>
+    private async Task ReactToStatusAsync()
+    {
+        var status = _campaign!.Session.Status;
+
+        if (status == GameStatus.Lost)
+        {
+            _state = AppState.GameOver;
+            return;
+        }
+
+        if (status != GameStatus.Won) return;
+
+        var completedLevel = _campaign.CurrentLevel;
+
+        if (!_campaign.TryAdvance())
+        {
+            _state = AppState.Victory;
+            return;
+        }
+
+        _justCompletedLevel = completedLevel;
+        _campaign.Session.Pause(); // el nivel nuevo no gasta tiempo mientras se muestra el mensaje
+        _state = AppState.LevelTransition;
+        StateHasChanged();
+
+        await Task.Delay(LevelTransitionDuration);
+
+        _campaign.Session.Resume();
+        _state = AppState.Playing;
+    }
+}
