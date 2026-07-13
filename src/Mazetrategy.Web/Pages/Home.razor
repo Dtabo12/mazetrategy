@@ -1,7 +1,76 @@
-﻿@page "/"
+@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Mazetrategy</PageTitle>
 
-<h1>Hello, world!</h1>
+@switch (_state)
+{
+    case AppState.MainMenu:
+        <MainMenu OnStartClicked="StartGame"
+                  OnRulesClicked="@(() => _state = AppState.Rules)"
+                  OnControlsClicked="@(() => _state = AppState.Controls)" />
+        break;
 
-Welcome to your new app.
+    case AppState.Rules:
+        <RulesPanel OnBackClicked="@(() => _state = AppState.MainMenu)" />
+        break;
+
+    case AppState.Controls:
+        <ControlsPanel OnBackClicked="@(() => _state = AppState.MainMenu)" />
+        break;
+
+    case AppState.Playing:
+        @* El tablero y el HUD reales llegan en el Paso 7. Placeholder funcional por ahora. *@
+        <div class="panel">
+            <h2>Nivel @_campaign!.CurrentLevel de 3 — @_campaign.Session.Hazard.Name</h2>
+            <p>@_campaign.Session.Hazard.Description</p>
+            <p>Vida: @_campaign.Session.Health / @_campaign.Session.Hazard.MaxHealth</p>
+            <button class="terminal-button" @onclick="Flee">Huir</button>
+        </div>
+        break;
+
+    case AppState.GameOver:
+        <div class="panel">
+            <h2>Has caído</h2>
+            <p>El aire contaminado te venció en el nivel @_campaign!.CurrentLevel.</p>
+            <button class="terminal-button" @onclick="RetryLevel">Reintentar nivel</button>
+            <button class="terminal-button" @onclick="Flee">Huir al menú</button>
+        </div>
+        break;
+
+    case AppState.Victory:
+        <div class="panel">
+            <h2>Escapaste del laberinto</h2>
+            <p>Superaste los 3 niveles de aire contaminado.</p>
+            <button class="terminal-button" @onclick="Flee">Volver al menú</button>
+        </div>
+        break;
+}
+
+@code {
+    private AppState _state = AppState.MainMenu;
+    private Campaign? _campaign;
+
+    protected override void OnInitialized()
+    {
+        // Se crea una sola vez por sesión de navegador: aquí quedan fijos
+        // los laberintos que se jugarán en cada nivel durante toda la sesión.
+        _campaign = new Campaign();
+    }
+
+    private void StartGame()
+    {
+        _campaign!.StartRun();
+        _state = AppState.Playing;
+    }
+
+    private void RetryLevel()
+    {
+        _campaign!.RetryLevel();
+        _state = AppState.Playing;
+    }
+
+    private void Flee()
+    {
+        _state = AppState.MainMenu;
+    }
+}

@@ -1,0 +1,27 @@
+<div class="panel">
+    <h2>Reglas</h2>
+
+    <p>
+        Quedaste atrapado en un laberinto donde el aire está contaminado.
+        Cada nivel es más largo y el aire pesa más que en el anterior.
+    </p>
+
+    <p>
+        Tu objetivo es simple: llegar a la salida antes de que el aire
+        te venza. Cada movimiento te cuesta un poco de vida, y mientras más
+        tiempo pases dentro, menos vas a poder ver.
+    </p>
+
+    <ul>
+        <li>El juego tiene <strong>3 niveles</strong>, cada uno más grande y más hostil que el anterior.</li>
+        <li>Si completas un nivel, conservas parte de tu vida sobrante y recibes un bono al entrar al siguiente.</li>
+        <li>Si tu vida llega a 0, o se acaba el tiempo del nivel, tienes que reintentarlo desde el principio.</li>
+        <li>Puedes huir en cualquier momento y volver al menú, pero pierdes todo tu progreso.</li>
+    </ul>
+
+    <button class="terminal-button" @onclick="OnBackClicked">Volver</button>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnBackClicked { get; set; }
+}
