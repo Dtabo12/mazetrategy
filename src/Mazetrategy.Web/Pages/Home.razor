@@ -21,13 +21,20 @@
 
     case AppState.Playing:
         <PauseButton Session="_campaign!.Session" />
-        <button class="terminal-button strategy-toggle-button" @onclick="@(() => _showStrategyPanel = !_showStrategyPanel)">
-            @(_showStrategyPanel ? "Ocultar patrón" : "Ver patrón")
-        </button>
+        @if (ShowStrategyToggleButton)
+        {
+            <button class="terminal-button strategy-toggle-button" @onclick="@(() => _showStrategyPanel = !_showStrategyPanel)">
+                @(_showStrategyPanel ? "Ocultar patrón" : "Ver patrón")
+            </button>
+        }
         <div class="play-area" tabindex="0" @ref="_playAreaRef" @onkeydown="HandleKeyDown" @onkeydown:preventDefault="true">
             <h2 class="level-heading">Nivel @_campaign.CurrentLevel de @_campaign.LevelCount — @_campaign.Session.Hazard.Name</h2>
             <Hud Session="_campaign.Session" />
             <div class="play-row">
+                @if (_showStrategyPanel)
+                {
+                    <StrategyPanel Session="_campaign.Session" OnHazardSelected="HandleHazardSelected" />
+                }
                 <div class="board-wrapper">
                     <MazeBoard Maze="_campaign.Session.Maze" Player="_campaign.Session.Position" />
                     <FogOverlay Session="_campaign.Session" />
@@ -41,10 +48,6 @@
                                       Disabled="@(_campaign.Session.Status != GameStatus.Playing)" />
                 </div>
             </div>
-            @if (_showStrategyPanel)
-            {
-                <StrategyPanel Session="_campaign.Session" OnHazardSelected="HandleHazardSelected" />
-            }
         </div>
         break;
 
@@ -74,6 +77,15 @@
 }
 
 @code {
+    // El panel del patrón es una herramienta de demo para la exposición: solo se
+    // compila en builds Debug (dotnet run local). "dotnet publish -c Release",
+    // que es lo que se despliega en GitHub Pages, la deja fuera por completo.
+#if DEBUG
+    private static readonly bool ShowStrategyToggleButton = true;
+#else
+    private static readonly bool ShowStrategyToggleButton = false;
+#endif
+
     private static readonly TimeSpan LevelTransitionDuration = TimeSpan.FromSeconds(2);
 
     private AppState _state = AppState.MainMenu;

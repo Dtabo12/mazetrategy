@@ -337,6 +337,7 @@ code {
 .play-row {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 2rem;
@@ -398,11 +399,17 @@ code {
 }
 
 .strategy-panel {
-    margin-top: 1.5rem;
-    max-width: 32rem;
-    width: 100%;
+    width: 18rem;
+    flex-shrink: 0;
     border: 1px solid var(--terminal-warning);
     padding: 1.25rem;
+}
+
+@media (max-width: 900px) {
+    .strategy-panel {
+        width: 100%;
+        order: 3;
+    }
 }
 
 .strategy-panel h3 {

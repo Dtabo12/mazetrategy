@@ -93,7 +93,9 @@ public sealed class GameSession
     /// <summary>
     /// Intercambia la estrategia activa EN CALIENTE, sin tocar la posición ni el
     /// laberinto: es el punto donde el patrón Strategy se ve funcionando en vivo.
-    /// La vida se recorta si excede el máximo de la nueva estrategia.
+    /// La vida se recorta si excede el máximo de la nueva estrategia, y la ceguera
+    /// se reinicia — así cada estrategia se puede observar desde cero, en vez de
+    /// arrastrar la opacidad acumulada de la anterior.
     /// </summary>
     public void SetHazard(IHazardStrategy hazard)
     {
@@ -101,6 +103,8 @@ public sealed class GameSession
 
         Hazard = hazard;
         Health = Math.Min(Health, hazard.MaxHealth);
+        Opacity = 0.0;
+        _opacityAccumulator = TimeSpan.Zero;
     }
 
     public void Pause()
