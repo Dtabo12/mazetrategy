@@ -21,6 +21,9 @@
 
     case AppState.Playing:
         <PauseButton Session="_campaign!.Session" />
+        <button class="terminal-button strategy-toggle-button" @onclick="@(() => _showStrategyPanel = !_showStrategyPanel)">
+            @(_showStrategyPanel ? "Ocultar patrón" : "Ver patrón")
+        </button>
         <div class="play-area" tabindex="0" @ref="_playAreaRef" @onkeydown="HandleKeyDown" @onkeydown:preventDefault="true">
             <h2 class="level-heading">Nivel @_campaign.CurrentLevel de @_campaign.LevelCount — @_campaign.Session.Hazard.Name</h2>
             <Hud Session="_campaign.Session" />
@@ -38,6 +41,10 @@
                                       Disabled="@(_campaign.Session.Status != GameStatus.Playing)" />
                 </div>
             </div>
+            @if (_showStrategyPanel)
+            {
+                <StrategyPanel Session="_campaign.Session" OnHazardSelected="HandleHazardSelected" />
+            }
         </div>
         break;
 
@@ -75,6 +82,7 @@
     private ElementReference _playAreaRef;
     private GameLoop? _gameLoop;
     private int _justCompletedLevel;
+    private bool _showStrategyPanel;
 
     protected override void OnInitialized()
     {
@@ -166,6 +174,11 @@
         {
             await HandleMove(direction.Value);
         }
+    }
+
+    private void HandleHazardSelected(IHazardStrategy hazard)
+    {
+        _campaign!.Session.SetHazard(hazard);
     }
 
     private async Task HandleTick()

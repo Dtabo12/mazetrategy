@@ -15,7 +15,7 @@ public sealed class GameSession
     private TimeSpan _opacityAccumulator = TimeSpan.Zero;
 
     public Maze Maze { get; }
-    public IHazardStrategy Hazard { get; }
+    public IHazardStrategy Hazard { get; private set; }
     public Position Position { get; private set; }
     public int Health { get; private set; }
     public TimeSpan Elapsed { get; private set; } = TimeSpan.Zero;
@@ -88,6 +88,19 @@ public sealed class GameSession
 
         if (Status == GameStatus.Playing && Elapsed >= Hazard.LevelDuration)
             Status = GameStatus.Lost;
+    }
+
+    /// <summary>
+    /// Intercambia la estrategia activa EN CALIENTE, sin tocar la posición ni el
+    /// laberinto: es el punto donde el patrón Strategy se ve funcionando en vivo.
+    /// La vida se recorta si excede el máximo de la nueva estrategia.
+    /// </summary>
+    public void SetHazard(IHazardStrategy hazard)
+    {
+        ArgumentNullException.ThrowIfNull(hazard);
+
+        Hazard = hazard;
+        Health = Math.Min(Health, hazard.MaxHealth);
     }
 
     public void Pause()

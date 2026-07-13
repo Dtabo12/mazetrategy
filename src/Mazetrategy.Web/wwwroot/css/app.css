@@ -386,3 +386,65 @@ code {
     background: var(--terminal-fg);
     color: var(--terminal-bg);
 }
+
+.strategy-toggle-button {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 10;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+}
+
+.strategy-panel {
+    margin-top: 1.5rem;
+    max-width: 32rem;
+    width: 100%;
+    border: 1px solid var(--terminal-warning);
+    padding: 1.25rem;
+}
+
+.strategy-panel h3 {
+    margin: 0 0 0.5rem 0;
+    color: var(--terminal-warning);
+}
+
+.strategy-hint {
+    font-size: 0.85rem;
+    color: var(--terminal-fg-dim);
+}
+
+.strategy-options {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.strategy-option {
+    flex: 1;
+    padding: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.strategy-option-active {
+    background: var(--terminal-warning);
+    border-color: var(--terminal-warning);
+    color: var(--terminal-bg);
+}
+
+.strategy-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.strategy-table td {
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--terminal-fg-dim);
+}
+
+.strategy-table td:last-child {
+    text-align: right;
+    color: var(--terminal-fg-bright);
+}
