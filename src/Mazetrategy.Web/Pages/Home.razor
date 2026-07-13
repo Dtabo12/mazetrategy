@@ -20,14 +20,24 @@
         break;
 
     case AppState.Playing:
-        <FogOverlay Session="_campaign!.Session" />
-        <PauseButton Session="_campaign.Session" />
+        <PauseButton Session="_campaign!.Session" />
         <div class="play-area" tabindex="0" @ref="_playAreaRef" @onkeydown="HandleKeyDown">
-            <h2 class="level-heading">Nivel @_campaign.CurrentLevel de 3 — @_campaign.Session.Hazard.Name</h2>
+            <h2 class="level-heading">Nivel @_campaign.CurrentLevel de @_campaign.LevelCount — @_campaign.Session.Hazard.Name</h2>
             <Hud Session="_campaign.Session" />
-            <MazeBoard Maze="_campaign.Session.Maze" Player="_campaign.Session.Position" />
-            <MovementControls OnMove="HandleMove" OnBreathe="HandleBreathe" OnFlee="Flee"
-                              Disabled="@(_campaign.Session.Status != GameStatus.Playing)" />
+            <div class="play-row">
+                <div class="board-wrapper">
+                    <MazeBoard Maze="_campaign.Session.Maze" Player="_campaign.Session.Position" />
+                    <FogOverlay Session="_campaign.Session" />
+                </div>
+                <div class="controls-column">
+                    <div class="hazard-info">
+                        <h3>@_campaign.Session.Hazard.Name</h3>
+                        <p>@_campaign.Session.Hazard.Description</p>
+                    </div>
+                    <MovementControls OnMove="HandleMove" OnBreathe="HandleBreathe" OnFlee="Flee"
+                                      Disabled="@(_campaign.Session.Status != GameStatus.Playing)" />
+                </div>
+            </div>
         </div>
         break;
 
@@ -50,7 +60,7 @@
     case AppState.Victory:
         <div class="panel">
             <h2>Escapaste del laberinto</h2>
-            <p>Superaste los 3 niveles de aire contaminado.</p>
+            <p>Superaste los @_campaign!.LevelCount niveles de aire contaminado.</p>
             <button class="terminal-button" @onclick="Flee">Volver al menú</button>
         </div>
         break;

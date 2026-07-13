@@ -1,54 +1,57 @@
 namespace Mazetrategy.Domain;
 
 /// <summary>
-/// Catálogo de laberintos fijos, uno por opción y nivel. Los layouts provienen de
+/// Catálogo de laberintos fijos, uno por opción y TRAMO de tamaño/dificultad
+/// (1 = 8x8/básico, 2 = 10x10/medio, 3 = 12x12/difícil). Los layouts provienen de
 /// mazes generados por mazegenerator.net (ver docs/maze_options/), verificados
 /// como completamente conectados y con solución única antes de transcribirlos.
-/// Elegir *cuál* opción se juega en cada partida es responsabilidad de
-/// <see cref="Campaign"/> (Paso 5), no de este catálogo: aquí solo vive la geometría.
+/// Un "tramo" no es lo mismo que un "nivel de juego": <see cref="Campaign"/> reparte
+/// varios niveles sobre el mismo tramo (ej. 3 niveles básicos usan las 3 opciones
+/// del tramo 1). Elegir qué opciones se juegan es responsabilidad de Campaign, no
+/// de este catálogo: aquí solo vive la geometría.
 /// </summary>
 public static class MazeCatalog
 {
-    public static int OptionCount(int level) => GetLevel(level).Count;
+    public static int OptionCount(int tier) => GetTier(tier).Count;
 
-    public static Maze GetMaze(int level, int optionIndex)
+    public static Maze GetMaze(int tier, int optionIndex)
     {
-        var options = GetLevel(level);
+        var options = GetTier(tier);
 
         if (optionIndex < 0 || optionIndex >= options.Count)
-            throw new ArgumentOutOfRangeException(nameof(optionIndex), optionIndex, $"El nivel {level} solo tiene {options.Count} opciones.");
+            throw new ArgumentOutOfRangeException(nameof(optionIndex), optionIndex, $"El tramo {tier} solo tiene {options.Count} opciones.");
 
         return options[optionIndex]();
     }
 
-    private static IReadOnlyList<Func<Maze>> GetLevel(int level) => level switch
+    private static IReadOnlyList<Func<Maze>> GetTier(int tier) => tier switch
     {
-        1 => Level1,
-        2 => Level2,
-        3 => Level3,
-        _ => throw new ArgumentOutOfRangeException(nameof(level), level, "Solo existen los niveles 1, 2 y 3.")
+        1 => Tier1,
+        2 => Tier2,
+        3 => Tier3,
+        _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, "Solo existen los tramos 1, 2 y 3.")
     };
 
-    // Nivel 1 — 8x8, aire leve. docs/maze_options/first_level/option{1,2,3}.svg
-    private static readonly IReadOnlyList<Func<Maze>> Level1 = new Func<Maze>[]
+    // Tramo 1 — 8x8, básico. docs/maze_options/first_level/option{1,2,3}.svg
+    private static readonly IReadOnlyList<Func<Maze>> Tier1 = new Func<Maze>[]
     {
         BuildLevel1Option1,
         BuildLevel1Option2,
         BuildLevel1Option3,
     };
 
-    // Nivel 2 — 10x10, aire tóxico. docs/maze_options/second_level/option{1,2,3}.svg
-    private static readonly IReadOnlyList<Func<Maze>> Level2 = new Func<Maze>[]
+    // Tramo 2 — 10x10, medio. docs/maze_options/second_level/option{1,2,3}.svg
+    private static readonly IReadOnlyList<Func<Maze>> Tier2 = new Func<Maze>[]
     {
         BuildLevel2Option1,
         BuildLevel2Option2,
         BuildLevel2Option3,
     };
 
-    // Nivel 3 — 12x12, aire letal. docs/maze_options/third_level/option{2,3}.svg
+    // Tramo 3 — 12x12, difícil. docs/maze_options/third_level/option{2,3}.svg
     // option1 (56 movimientos mínimos) se descartó: desbalanceada frente a sus
     // hermanas (22 y 26). Ver docs/plan.md, sección "Nota de diseño".
-    private static readonly IReadOnlyList<Func<Maze>> Level3 = new Func<Maze>[]
+    private static readonly IReadOnlyList<Func<Maze>> Tier3 = new Func<Maze>[]
     {
         BuildLevel3Option1,
         BuildLevel3Option2,

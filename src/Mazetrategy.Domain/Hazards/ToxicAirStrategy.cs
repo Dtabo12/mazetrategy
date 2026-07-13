@@ -4,13 +4,13 @@ namespace Mazetrategy.Domain.Hazards;
 public sealed class ToxicAirStrategy : IHazardStrategy
 {
     public string Name => "Aire Tóxico";
-    public string Description => "El aire pesa más. La visión se va apagando casi al mismo ritmo que el reloj.";
+    public string Description => "El aire pesa más. La visión se apaga bastante antes de que se acabe el reloj.";
 
     public int MaxHealth => 38;
     public int HealthCostPerMove => 1;
     public int HealthGainOnBreathe => 5;
     public TimeSpan BreatheDuration => TimeSpan.FromSeconds(5);
     public double OpacityReliefOnBreathe => 0.02;
-    public double OpacityPerTick => 0.07;
+    public double OpacityPerTick => 0.17;
     public TimeSpan LevelDuration => TimeSpan.FromSeconds(75);
 }

@@ -11,6 +11,6 @@ public sealed class MildAirStrategy : IHazardStrategy
     public int HealthGainOnBreathe => 6;
     public TimeSpan BreatheDuration => TimeSpan.FromSeconds(5);
     public double OpacityReliefOnBreathe => 0.0;
-    public double OpacityPerTick => 0.06;
+    public double OpacityPerTick => 0.13;
     public TimeSpan LevelDuration => TimeSpan.FromSeconds(60);
 }

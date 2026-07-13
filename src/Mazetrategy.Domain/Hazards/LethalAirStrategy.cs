@@ -14,6 +14,6 @@ public sealed class LethalAirStrategy : IHazardStrategy
     public int HealthGainOnBreathe => 4;
     public TimeSpan BreatheDuration => TimeSpan.FromSeconds(5);
     public double OpacityReliefOnBreathe => 0.03;
-    public double OpacityPerTick => 0.08;
+    public double OpacityPerTick => 0.25;
     public TimeSpan LevelDuration => TimeSpan.FromSeconds(90);
 }
