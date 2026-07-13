@@ -31,6 +31,13 @@
         </div>
         break;
 
+    case AppState.LevelTransition:
+        <div class="panel level-transition">
+            <h2>¡Nivel @_justCompletedLevel superado!</h2>
+            <p>Preparando el nivel @(_justCompletedLevel + 1)…</p>
+        </div>
+        break;
+
     case AppState.GameOver:
         <div class="panel">
             <h2>Has caído</h2>
@@ -50,11 +57,14 @@
 }
 
 @code {
+    private static readonly TimeSpan LevelTransitionDuration = TimeSpan.FromSeconds(2);
+
     private AppState _state = AppState.MainMenu;
     private AppState _previousState = AppState.MainMenu;
     private Campaign? _campaign;
     private ElementReference _playAreaRef;
     private GameLoop? _gameLoop;
+    private int _justCompletedLevel;
 
     protected override void OnInitialized()
     {
@@ -107,23 +117,23 @@
         _state = AppState.MainMenu;
     }
 
-    private void HandleMove(Direction direction)
+    private async Task HandleMove(Direction direction)
     {
         if (_campaign!.Session.Status != GameStatus.Playing) return;
 
         _campaign.Session.Move(direction);
-        ReactToStatus();
+        await ReactToStatusAsync();
     }
 
-    private void HandleBreathe()
+    private async Task HandleBreathe()
     {
         if (_campaign!.Session.Status != GameStatus.Playing) return;
 
         _campaign.Session.Breathe();
-        ReactToStatus();
+        await ReactToStatusAsync();
     }
 
-    private void HandleKeyDown(KeyboardEventArgs e)
+    private async Task HandleKeyDown(KeyboardEventArgs e)
     {
         if (_campaign!.Session.Status != GameStatus.Playing) return;
 
@@ -138,27 +148,49 @@
 
         if (direction is not null)
         {
-            HandleMove(direction.Value);
+            await HandleMove(direction.Value);
         }
     }
 
     private async Task HandleTick()
     {
-        ReactToStatus(); // el tiempo agotado tambien puede terminar el nivel
+        await ReactToStatusAsync(); // el tiempo agotado tambien puede terminar el nivel
         await InvokeAsync(StateHasChanged);
     }
 
-    private void ReactToStatus()
+    /// <summary>
+    /// Reacciona al resultado de la última acción: derrota inmediata, o victoria de
+    /// nivel con una pausa breve (reutilizando Session.Pause/Resume, no un concepto
+    /// nuevo) antes de continuar al siguiente nivel ya cargado por Campaign.
+    /// </summary>
+    private async Task ReactToStatusAsync()
     {
         var status = _campaign!.Session.Status;
 
         if (status == GameStatus.Lost)
         {
             _state = AppState.GameOver;
+            return;
         }
-        else if (status == GameStatus.Won && !_campaign.TryAdvance())
+
+        if (status != GameStatus.Won) return;
+
+        var completedLevel = _campaign.CurrentLevel;
+
+        if (!_campaign.TryAdvance())
         {
             _state = AppState.Victory;
+            return;
         }
+
+        _justCompletedLevel = completedLevel;
+        _campaign.Session.Pause(); // el nivel nuevo no gasta tiempo mientras se muestra el mensaje
+        _state = AppState.LevelTransition;
+        StateHasChanged();
+
+        await Task.Delay(LevelTransitionDuration);
+
+        _campaign.Session.Resume();
+        _state = AppState.Playing;
     }
 }

@@ -152,6 +152,15 @@ code {
     margin-top: 0;
 }
 
+.level-transition {
+    text-align: center;
+    border-color: var(--terminal-fg);
+}
+
+.level-transition h2 {
+    text-shadow: 0 0 8px var(--terminal-fg);
+}
+
 .panel ul {
     padding-left: 1.25rem;
 }

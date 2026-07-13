@@ -6,6 +6,7 @@ public enum AppState
     Rules,
     Controls,
     Playing,
+    LevelTransition,
     GameOver,
     Victory
 }
