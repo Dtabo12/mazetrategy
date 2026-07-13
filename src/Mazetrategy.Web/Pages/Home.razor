@@ -19,12 +19,11 @@
         break;
 
     case AppState.Playing:
-        @* El tablero y el HUD reales llegan en el Paso 7. Placeholder funcional por ahora. *@
-        <div class="panel">
-            <h2>Nivel @_campaign!.CurrentLevel de 3 — @_campaign.Session.Hazard.Name</h2>
-            <p>@_campaign.Session.Hazard.Description</p>
-            <p>Vida: @_campaign.Session.Health / @_campaign.Session.Hazard.MaxHealth</p>
-            <button class="terminal-button" @onclick="Flee">Huir</button>
+        <div class="play-area" tabindex="0" @ref="_playAreaRef" @onkeydown="HandleKeyDown">
+            <h2 class="level-heading">Nivel @_campaign!.CurrentLevel de 3 — @_campaign.Session.Hazard.Name</h2>
+            <Hud Session="_campaign.Session" />
+            <MazeBoard Maze="_campaign.Session.Maze" Player="_campaign.Session.Position" />
+            <MovementControls OnMove="HandleMove" OnBreathe="HandleBreathe" OnFlee="Flee" />
         </div>
         break;
 
@@ -48,13 +47,25 @@
 
 @code {
     private AppState _state = AppState.MainMenu;
+    private AppState _previousState = AppState.MainMenu;
     private Campaign? _campaign;
+    private ElementReference _playAreaRef;
 
     protected override void OnInitialized()
     {
         // Se crea una sola vez por sesión de navegador: aquí quedan fijos
         // los laberintos que se jugarán en cada nivel durante toda la sesión.
         _campaign = new Campaign();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_state == AppState.Playing && _previousState != AppState.Playing)
+        {
+            await _playAreaRef.FocusAsync();
+        }
+
+        _previousState = _state;
     }
 
     private void StartGame()
@@ -72,5 +83,48 @@
     private void Flee()
     {
         _state = AppState.MainMenu;
+    }
+
+    private void HandleMove(Direction direction)
+    {
+        _campaign!.Session.Move(direction);
+        ReactToStatus();
+    }
+
+    private void HandleBreathe()
+    {
+        _campaign!.Session.Breathe();
+        ReactToStatus();
+    }
+
+    private void HandleKeyDown(KeyboardEventArgs e)
+    {
+        var direction = e.Key.ToLowerInvariant() switch
+        {
+            "arrowup" or "w" => Direction.Up,
+            "arrowdown" or "s" => Direction.Down,
+            "arrowleft" or "a" => Direction.Left,
+            "arrowright" or "d" => Direction.Right,
+            _ => (Direction?)null
+        };
+
+        if (direction is not null)
+        {
+            HandleMove(direction.Value);
+        }
+    }
+
+    private void ReactToStatus()
+    {
+        var status = _campaign!.Session.Status;
+
+        if (status == GameStatus.Lost)
+        {
+            _state = AppState.GameOver;
+        }
+        else if (status == GameStatus.Won && !_campaign.TryAdvance())
+        {
+            _state = AppState.Victory;
+        }
     }
 }

@@ -1,0 +1,23 @@
+<div class="hud">
+    <div class="hud-item">
+        <span class="hud-label">Vida</span>
+        <span class="hud-value">@Session.Health / @Session.Hazard.MaxHealth</span>
+    </div>
+    <div class="hud-item">
+        <span class="hud-label">Tiempo</span>
+        <span class="hud-value">@FormatTime(Session.Hazard.LevelDuration - Session.Elapsed)</span>
+    </div>
+    <div class="hud-item hud-breathing @(Session.IsBreathing ? "hud-breathing-active" : "")">
+        <span class="hud-label">@(Session.IsBreathing ? "Respirando…" : "")</span>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public GameSession Session { get; set; } = null!;
+
+    private static string FormatTime(TimeSpan time)
+    {
+        if (time < TimeSpan.Zero) time = TimeSpan.Zero;
+        return $"{(int)time.TotalSeconds}s";
+    }
+}

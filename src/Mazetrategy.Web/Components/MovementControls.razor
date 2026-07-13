@@ -1,0 +1,18 @@
+<div class="controls-pad">
+    <div class="dpad">
+        <button class="terminal-button dpad-up" @onclick="@(() => OnMove.InvokeAsync(Direction.Up))">▲</button>
+        <button class="terminal-button dpad-left" @onclick="@(() => OnMove.InvokeAsync(Direction.Left))">◀</button>
+        <button class="terminal-button dpad-right" @onclick="@(() => OnMove.InvokeAsync(Direction.Right))">▶</button>
+        <button class="terminal-button dpad-down" @onclick="@(() => OnMove.InvokeAsync(Direction.Down))">▼</button>
+    </div>
+    <div class="action-buttons">
+        <button class="terminal-button" @onclick="@(() => OnBreathe.InvokeAsync())">Respirar</button>
+        <button class="terminal-button" @onclick="@(() => OnFlee.InvokeAsync())">Huir</button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback<Direction> OnMove { get; set; }
+    [Parameter] public EventCallback OnBreathe { get; set; }
+    [Parameter] public EventCallback OnFlee { get; set; }
+}

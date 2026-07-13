@@ -12,9 +12,9 @@ public sealed class GameSession
 {
     private static readonly TimeSpan OpacityTickInterval = TimeSpan.FromSeconds(5);
 
-    private readonly Maze _maze;
     private TimeSpan _opacityAccumulator = TimeSpan.Zero;
 
+    public Maze Maze { get; }
     public IHazardStrategy Hazard { get; }
     public Position Position { get; private set; }
     public int Health { get; private set; }
@@ -33,7 +33,7 @@ public sealed class GameSession
             throw new ArgumentOutOfRangeException(nameof(startingHealth), startingHealth,
                 $"La vida de entrada debe estar entre 1 y {hazard.MaxHealth}.");
 
-        _maze = maze;
+        Maze = maze;
         Hazard = hazard;
         Position = maze.Start;
         Health = startingHealth;
@@ -42,12 +42,12 @@ public sealed class GameSession
     public void Move(Direction direction)
     {
         if (Status != GameStatus.Playing || IsBreathing) return;
-        if (!_maze.CanMove(Position, direction)) return;
+        if (!Maze.CanMove(Position, direction)) return;
 
-        Position = _maze.Move(Position, direction);
+        Position = Maze.Move(Position, direction);
         Health = Math.Max(0, Health - Hazard.HealthCostPerMove);
 
-        if (Position == _maze.Exit)
+        if (Position == Maze.Exit)
             Status = GameStatus.Won;
         else if (Health <= 0)
             Status = GameStatus.Lost;

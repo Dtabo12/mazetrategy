@@ -181,3 +181,110 @@ code {
     outline: 2px solid var(--terminal-fg-bright);
     outline-offset: 2px;
 }
+
+.play-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    outline: none;
+}
+
+.level-heading {
+    margin: 0;
+    text-align: center;
+    color: var(--terminal-fg-bright);
+    font-size: 1.1rem;
+}
+
+.hud {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    min-height: 1.5rem;
+}
+
+.hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hud-label {
+    font-size: 0.75rem;
+    color: var(--terminal-fg-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+}
+
+.hud-value {
+    font-size: 1.1rem;
+    color: var(--terminal-fg-bright);
+}
+
+.hud-breathing-active .hud-label {
+    color: var(--terminal-warning);
+}
+
+.maze-board {
+    display: grid;
+    width: min(90vmin, 640px);
+    height: min(90vmin, 640px);
+    background: var(--terminal-bg);
+}
+
+.maze-cell {
+    position: relative;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+}
+
+.wall-n { border-top: 2px solid var(--terminal-fg); }
+.wall-s { border-bottom: 2px solid var(--terminal-fg); }
+.wall-e { border-right: 2px solid var(--terminal-fg); }
+.wall-w { border-left: 2px solid var(--terminal-fg); }
+
+.cell-exit {
+    background: rgba(51, 255, 102, 0.15);
+}
+
+.player-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 45%;
+    height: 45%;
+    border-radius: 50%;
+    background: var(--terminal-fg-bright);
+    box-shadow: 0 0 6px var(--terminal-fg-bright);
+}
+
+.controls-pad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 3rem);
+    grid-template-rows: repeat(3, 3rem);
+    gap: 0.25rem;
+}
+
+.dpad-up { grid-column: 2; grid-row: 1; }
+.dpad-left { grid-column: 1; grid-row: 2; }
+.dpad-right { grid-column: 3; grid-row: 2; }
+.dpad-down { grid-column: 2; grid-row: 3; }
+
+.dpad button {
+    padding: 0;
+    margin: 0;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}

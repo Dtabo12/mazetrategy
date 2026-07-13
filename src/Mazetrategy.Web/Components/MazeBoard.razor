@@ -1,0 +1,35 @@
+<div class="maze-board"
+     style="grid-template-columns: repeat(@Maze.Columns, 1fr); grid-template-rows: repeat(@Maze.Rows, 1fr);">
+    @for (var row = 0; row < Maze.Rows; row++)
+    {
+        for (var col = 0; col < Maze.Columns; col++)
+        {
+            var position = new Position(row, col);
+            var walls = Maze.WallsAt(position);
+            var cssClass = CellClass(walls, position == Maze.Exit);
+
+            <div class="@cssClass">
+                @if (position == Player)
+                {
+                    <span class="player-dot"></span>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Maze Maze { get; set; } = null!;
+    [Parameter] public Position Player { get; set; }
+
+    private static string CellClass(Walls walls, bool isExit)
+    {
+        var classes = new List<string> { "maze-cell" };
+        if (walls.HasFlag(Walls.North)) classes.Add("wall-n");
+        if (walls.HasFlag(Walls.South)) classes.Add("wall-s");
+        if (walls.HasFlag(Walls.East)) classes.Add("wall-e");
+        if (walls.HasFlag(Walls.West)) classes.Add("wall-w");
+        if (isExit) classes.Add("cell-exit");
+        return string.Join(' ', classes);
+    }
+}
